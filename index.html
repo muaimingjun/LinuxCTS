@@ -624,16 +624,16 @@
                     </div>
 
                     <div class="option-panel" id="uu-panel-official" role="tabpanel" aria-labelledby="uu-tab-official">
-                        <p>使用网易 UU 远程官方 Linux 安装脚本，安装官方客户端 <b>uuyc</b>（内测）。仅支持 Ubuntu 18.04+、x86_64、GNOME 桌面，安装后需登录 UU 账号使用。</p>
+                        <p>使用网易 UU 远程官方安装脚本，安装官方客户端 <b>uuyc</b>（内测）。Ubuntu 18.04+ 直接执行官方脚本；Debian 12+ 自动改用官方下载接口安装同款官方 deb（兼容模式）。仅支持 x86_64，安装后需登录 UU 账号使用。</p>
                         <div class="code-block">
                             <div class="code-bar">
-                                <span class="code-file">uuyc.163.com/install.sh</span>
+                                <span class="code-file">uu-remote-official.sh</span>
                                 <button class="copy-btn" type="button"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>复制</span></button>
                             </div>
-                            <pre><code>command -v curl &gt;/dev/null || sudo apt-get install -y curl; curl -fsSL https://uuyc.163.com/install.sh -o /tmp/uu-remote-install.sh &amp;&amp; sudo sh /tmp/uu-remote-install.sh; rm -f /tmp/uu-remote-install.sh</code></pre>
+                            <pre><code>curl -O https://linuxcts.itgpt.top/os/all/uu-remote-official.sh || wget -O ${_##*/} $_ && bash uu-remote-official.sh && rm -fr uu-remote-official.sh</code></pre>
                         </div>
                         <div class="card-note">
-                            <strong>安装完成后</strong> 从应用菜单启动“网易 UU 远程”，或在终端执行 <b>uuyc</b>（不要加 sudo）并登录账号。安装过程中可能会询问是否安装 GNOME 锁屏远程扩展 <b>Allow Locked Remote Desktop</b>，按需选择。
+                            <strong>安装完成后</strong> 从应用菜单启动“网易 UU 远程”，或在终端执行 <b>uuyc</b>（不要加 sudo）并登录账号。Ubuntu 下安装过程中可能会询问是否安装 GNOME 锁屏远程扩展 <b>Allow Locked Remote Desktop</b>，按需选择；Debian 兼容模式不会自动安装该扩展。
                         </div>
                     </div>
 
