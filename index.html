@@ -356,6 +356,43 @@
             font-size: .88rem;
         }
 
+        /* ---------- 选项卡 ---------- */
+        .option-tabs {
+            display: inline-flex;
+            gap: 4px;
+            padding: 4px;
+            margin-bottom: 14px;
+            background: var(--surface-soft);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+        }
+
+        .option-tab {
+            padding: 6px 14px;
+            border: 0;
+            border-radius: 7px;
+            background: transparent;
+            color: var(--muted);
+            font: inherit;
+            font-size: .86rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 160ms ease, color 160ms ease;
+            touch-action: manipulation;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        .option-tab[aria-selected="true"] {
+            background: var(--surface);
+            color: var(--text);
+            box-shadow: 0 1px 2px rgba(16, 24, 40, .1);
+        }
+
+        .option-tab:focus-visible { outline: 2px solid var(--link); outline-offset: 1px; }
+
+        .option-panel[hidden] { display: none; }
+
         .links-row {
             display: flex;
             flex-wrap: wrap;
@@ -514,6 +551,7 @@
         /* 触屏：放大点按目标 */
         @media (pointer: coarse) {
             .copy-btn { padding: 8px 11px; }
+            .option-tab { padding: 9px 14px; }
             .site-nav a { padding: 9px 11px; }
         }
 
@@ -580,23 +618,44 @@
                         <h3>远程控制</h3>
                         <span class="tag">UU 远程</span>
                     </div>
-                    <p>自动安装最新版 UU 远程 Linux 客户端，并输出远程码与验证码。</p>
-                    <div class="code-block">
-                        <div class="code-bar">
-                            <span class="code-file">uu-remote.sh</span>
-                            <button class="copy-btn" type="button"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>复制</span></button>
-                        </div>
-                        <pre><code>curl -O https://linuxcts.itgpt.top/os/all/uu-remote.sh || wget -O ${_##*/} $_ && bash uu-remote.sh && rm -fr uu-remote.sh</code></pre>
+                    <div class="option-tabs" role="tablist" aria-label="UU 远程安装方式">
+                        <button class="option-tab" type="button" role="tab" id="uu-tab-official" aria-selected="true" aria-controls="uu-panel-official">官方版（默认）</button>
+                        <button class="option-tab" type="button" role="tab" id="uu-tab-community" aria-selected="false" aria-controls="uu-panel-community" tabindex="-1">第三方版</button>
                     </div>
-                    <div class="card-note">
-                        <strong>首次运行会弹出系统授权窗口</strong>
-                        <ol>
-                            <li>先打开 <b>Allow Remote Interaction</b>（允许远程交互）</li>
-                            <li>勾选 <b>Remember This Selection</b>（记住选择）</li>
-                            <li>再点击 <b>Share</b></li>
-                        </ol>
-                        <img src="os/all/uu-remote-portal.png" alt="GNOME Remote Desktop 授权窗口：第一步打开 Allow Remote Interaction，第二步点击 Share" loading="lazy" decoding="async">
-                        <p class="hint">这是 GNOME 的系统权限，只能手动点一次；勾选记住后后续运行不再弹出。不打开 Allow Remote Interaction 只能看画面，无法键鼠控制。</p>
+
+                    <div class="option-panel" id="uu-panel-official" role="tabpanel" aria-labelledby="uu-tab-official">
+                        <p>使用网易 UU 远程官方 Linux 安装脚本，安装官方客户端 <b>uuyc</b>（内测）。仅支持 Ubuntu 18.04+、x86_64、GNOME 桌面，安装后需登录 UU 账号使用。</p>
+                        <div class="code-block">
+                            <div class="code-bar">
+                                <span class="code-file">uuyc.163.com/install.sh</span>
+                                <button class="copy-btn" type="button"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>复制</span></button>
+                            </div>
+                            <pre><code>command -v curl &gt;/dev/null || sudo apt-get install -y curl; curl -fsSL https://uuyc.163.com/install.sh -o /tmp/uu-remote-install.sh &amp;&amp; sudo sh /tmp/uu-remote-install.sh; rm -f /tmp/uu-remote-install.sh</code></pre>
+                        </div>
+                        <div class="card-note">
+                            <strong>安装完成后</strong> 从应用菜单启动“网易 UU 远程”，或在终端执行 <b>uuyc</b>（不要加 sudo）并登录账号。安装过程中可能会询问是否安装 GNOME 锁屏远程扩展 <b>Allow Locked Remote Desktop</b>，按需选择。
+                        </div>
+                    </div>
+
+                    <div class="option-panel" id="uu-panel-community" role="tabpanel" aria-labelledby="uu-tab-community" hidden>
+                        <p>自动安装社区维护的 UU 远程 Linux 客户端，并输出远程码与验证码。支持 amd64 / arm64 与 X11 / Wayland。</p>
+                        <div class="code-block">
+                            <div class="code-bar">
+                                <span class="code-file">uu-remote.sh</span>
+                                <button class="copy-btn" type="button"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>复制</span></button>
+                            </div>
+                            <pre><code>curl -O https://linuxcts.itgpt.top/os/all/uu-remote.sh || wget -O ${_##*/} $_ && bash uu-remote.sh && rm -fr uu-remote.sh</code></pre>
+                        </div>
+                        <div class="card-note">
+                            <strong>首次运行会弹出系统授权窗口</strong>
+                            <ol>
+                                <li>先打开 <b>Allow Remote Interaction</b>（允许远程交互）</li>
+                                <li>勾选 <b>Remember This Selection</b>（记住选择）</li>
+                                <li>再点击 <b>Share</b></li>
+                            </ol>
+                            <img src="os/all/uu-remote-portal.png" alt="GNOME Remote Desktop 授权窗口：第一步打开 Allow Remote Interaction，第二步点击 Share" loading="lazy" decoding="async">
+                            <p class="hint">这是 GNOME 的系统权限，只能手动点一次；勾选记住后后续运行不再弹出。不打开 Allow Remote Interaction 只能看画面，无法键鼠控制。</p>
+                        </div>
                     </div>
                 </article>
 
@@ -746,6 +805,31 @@
                     }
                 });
             }
+
+            document.querySelectorAll('.option-tabs').forEach(function (tablist) {
+                var tabs = Array.prototype.slice.call(tablist.querySelectorAll('.option-tab'));
+
+                function select(tab, focus) {
+                    tabs.forEach(function (t) {
+                        var selected = t === tab;
+                        t.setAttribute('aria-selected', selected ? 'true' : 'false');
+                        t.tabIndex = selected ? 0 : -1;
+                        var panel = document.getElementById(t.getAttribute('aria-controls'));
+                        if (panel) panel.hidden = !selected;
+                    });
+                    if (focus) tab.focus();
+                }
+
+                tabs.forEach(function (tab, i) {
+                    tab.addEventListener('click', function () { select(tab); });
+                    tab.addEventListener('keydown', function (e) {
+                        if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+                        e.preventDefault();
+                        var step = e.key === 'ArrowRight' ? 1 : -1;
+                        select(tabs[(i + step + tabs.length) % tabs.length], true);
+                    });
+                });
+            });
 
             document.querySelectorAll('.copy-btn').forEach(function (btn) {
                 var label = btn.querySelector('span');
