@@ -63,7 +63,7 @@ install_with_debian_compat() {
     local deb="$TMP/uuyc.deb"
     local pkg_name pkg_arch pkg_ver installed_status installed_ver
 
-    warn "官方 install.sh 仅支持 Ubuntu，检测到 Debian ${VERSION_ID:-unknown}"
+    warn "官方 install.sh 仅支持 Ubuntu，当前系统: ${PRETTY_NAME:-${ID:-unknown}}"
     warn "改用官方下载接口获取官方 deb 包安装（兼容用法，非官方支持范围）"
 
     info "==> 下载官方 UU 远程 deb"
@@ -113,6 +113,14 @@ install_with_debian_compat() {
     fi
 }
 
+is_debian_family() {
+    case " ${ID:-} ${ID_LIKE:-} " in
+        *" debian "*|*" ubuntu "*) return 0 ;;
+    esac
+    [ -r /etc/debian_version ]
+}
+
+COMPAT_MODE=0
 case "${ID:-}" in
     ubuntu)
         if ! dpkg --compare-versions "${VERSION_ID:-0}" ge 18.04; then
@@ -132,10 +140,16 @@ case "${ID:-}" in
         if ! dpkg --compare-versions "${VERSION_ID:-0}" ge 12; then
             die "Debian 兼容模式需要 Debian 12 及以上，当前: ${VERSION_ID:-unknown}"
         fi
+        COMPAT_MODE=1
         install_with_debian_compat
         ;;
     *)
-        die "仅支持 Ubuntu 18.04+ 或 Debian 12+（x86_64），当前系统: ${ID:-unknown}"
+        if is_debian_family; then
+            COMPAT_MODE=1
+            install_with_debian_compat
+        else
+            die "仅支持 Ubuntu 18.04+ 或 Debian 12+ 及 Debian 系衍生版（x86_64），当前系统: ${ID:-unknown}"
+        fi
         ;;
 esac
 
@@ -145,7 +159,7 @@ ok " 启动方式: 应用菜单中的“网易 UU 远程”，或终端执行 uu
 ok " 首次使用需要登录 UU 账号"
 ok "===================================================="
 echo
-if [ "${ID:-}" = "debian" ]; then
-    warn "Debian 兼容模式未自动安装 GNOME 锁屏扩展；Wayland 锁屏后远控可手动安装 Allow Locked Remote Desktop。"
+if [ "$COMPAT_MODE" = "1" ]; then
+    warn "兼容模式未自动安装 GNOME 锁屏扩展；Wayland 锁屏后远控可手动安装 Allow Locked Remote Desktop。"
 fi
 warn "卸载: sudo apt remove -y uuyc"
